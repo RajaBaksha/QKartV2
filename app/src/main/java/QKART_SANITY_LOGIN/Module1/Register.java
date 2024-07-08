@@ -3,9 +3,11 @@ package QKART_SANITY_LOGIN.Module1;
 import java.sql.Timestamp;
 
 import org.openqa.selenium.By;
-
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class Register {
     RemoteWebDriver driver;
@@ -19,6 +21,7 @@ public class Register {
     public void navigateToRegisterPage() {
         if (!driver.getCurrentUrl().equals(this.url)) {
             driver.get(this.url);
+            
         }
     }
 
@@ -60,7 +63,7 @@ public class Register {
         // Click the register now button
         register_now_button.click();
         // Wait for registration to complete
-        Thread.sleep(3000);
+        Thread.sleep(5000);
 
 
         this.lastGeneratedUsername = test_data_username;
