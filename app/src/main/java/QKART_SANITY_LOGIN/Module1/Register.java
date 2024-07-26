@@ -63,8 +63,18 @@ public class Register {
         // Click the register now button
         register_now_button.click();
         // Wait for registration to complete
-        Thread.sleep(5000);
+        //Thread.sleep(5000);
 
+        // SLEEP_STMT_06: Wait for new user to get created in the backend
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        if(makeUsernameDynamic)
+        {
+            wait.until(ExpectedConditions.urlContains("/login"));
+        }
+        else
+        {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("notistack-snackbar")));
+        }
 
         this.lastGeneratedUsername = test_data_username;
 

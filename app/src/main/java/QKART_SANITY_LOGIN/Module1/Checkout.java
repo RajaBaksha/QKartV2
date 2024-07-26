@@ -29,7 +29,6 @@ public class Checkout {
         try {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 05: MILESTONE 4
             /*
-             * Click on the "Add new address" button, enter the addressString in the address
              * text box and click on the "ADD" button to save the address
              */
             WebElement addNewAddressButton = driver.findElement(By.xpath("//button[text()='Add new address']"));
@@ -43,11 +42,14 @@ public class Checkout {
                 addButton.click();
                 Thread.sleep(2000);
 
-                return true;
+                WebDriverWait wait = new WebDriverWait(driver, 5);
+                wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[@class='address-item not-selected MuiBox-root css-0']/div[1]//p")));
+
+
             }
 
             return false;
-        } catch (Exception e) {
+        }catch (Exception e) {
             System.out.println("Exception occurred while entering address: " + e.getMessage());
             return false;
 

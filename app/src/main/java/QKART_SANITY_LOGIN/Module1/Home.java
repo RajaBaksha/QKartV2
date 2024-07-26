@@ -29,6 +29,7 @@ public class Home {
             WebElement logout_button = driver.findElement(By.className("MuiButton-text"));
             logout_button.click();
 
+            // SLEEP_STMT_10: Wait for Logout to complete
             // Wait for Logout to Complete
             Thread.sleep(3000);
 
@@ -52,8 +53,24 @@ public class Home {
           // searchTextBox.click();
            searchTextBox.clear();
            searchTextBox.sendKeys(product);
-           Thread.sleep(2000);
-            return true;
+           //Thread.sleep(2000);
+
+           WebDriverWait wait = new WebDriverWait(driver, 5);
+           /*wait.until(ExpectedConditions.or(
+           ExpectedConditions.presenceOfElementLocated(
+            By.xpath("//div[@class='loading MuiBox-root css-0']//h4"))),
+           ExpectedConditions.presenceOfElementLocated(
+            By.xpath("//div[@class='MuiCardContent-root css-1qw96cp']")));*/
+            wait.until(ExpectedConditions.or(
+             ExpectedConditions.presenceOfElementLocated(
+              By.xpath("//div[@class='loading MuiBox-root css-0']//h4")),
+             ExpectedConditions.presenceOfElementLocated(
+              By.xpath("//div[@class='MuiCardContent-root css-1qw96cp']"))
+              ));
+              
+            
+           
+           return true;
         } catch (Exception e) {
             System.out.println("Error while searching for a product: " + e.getMessage());
             return false;
@@ -186,17 +203,23 @@ public class Home {
                     String actualQuantityText = actualQuantityElement.getText();
                     int actualQunatity = Integer.parseInt(actualQuantityText);
                     System.out.println("actual"+actualQunatity);
+                    WebDriverWait wait = new WebDriverWait(driver, 10);
                     if(actualQunatity < quantity) 
                     {
                         WebElement plusButton = parentElement.findElement(By.xpath("./div[2]/div[1]/button[2]"));
                         plusButton.click();
-                        Thread.sleep(2000);
+                        //Thread.sleep(2000);
+
+                        wait.until(ExpectedConditions.textToBePresentInElement(parentElement.findElement(By.xpath(".//div[@class='MuiBox-root css-olyig7']")), String.valueOf(actualQunatity+1)));
                     }
                     else if(actualQunatity > quantity)
                     {
-                        WebElement plusButton = parentElement.findElement(By.xpath("./div[2]/div[1]/button[1]"));
-                        plusButton.click();
-                        Thread.sleep(2000);
+                        WebElement minusButton = parentElement.findElement(By.xpath("./div[2]/div[1]/button[1]"));
+                        minusButton.click();
+                        //Thread.sleep(2000);
+                        
+                        wait.until(ExpectedConditions.textToBePresentInElement(parentElement.findElement(By.xpath(".//div[@class='MuiBox-root css-olyig7']")), String.valueOf(actualQunatity-1)));
+
 
                     }
                     else if(actualQunatity == quantity)

@@ -6,7 +6,9 @@ package QKART_SANITY_LOGIN.Module1;
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -17,6 +19,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.WindowType;
 import org.openqa.selenium.remote.BrowserType;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -43,11 +46,48 @@ public class QkartSanity {
                 message, status));
     }
 
+    public static void takeScreenshot(WebDriver driver, String screenshotType, String description) {
+        // TODO: CRIO_TASK_MODULE_SYNCHRONISATION - Implement method using below steps
+        /*
+         * 1. Check if the folder "/screenshots" exists, create if it doesn't
+         * 2. Generate a unique string using the timestamp
+         * 3. Capture screenshot
+         * 4. Save the screenshot inside the "/screenshots" folder using the following
+         * naming convention: screenshot_<Timestamp>_<ScreenshotType>_<Description>.png
+         * eg: screenshot_2022-03-05T06:59:46.015489_StartTestcase_Testcase01.png
+         */
+
+         try
+         {
+            File theDir = new File("/screenshots");
+            if(!theDir.exists())
+            {
+                theDir.mkdirs();
+            }
+
+            String timestamp = String.valueOf(java.time.LocalDateTime.now());
+            String fileName = String.format("screenshot_%s_%s_%s.png",timestamp,screenshotType,description);
+
+            TakesScreenshot scrShot = ((TakesScreenshot) driver);
+            File srcFile = scrShot.getScreenshotAs(OutputType.FILE);
+
+            //String base64 = scrShot.getScreenshotAs(OutputType.BASE64);
+
+            File destFile = new File("screenshots/" +fileName);
+            FileUtils.copyFile(srcFile, destFile);
+
+        }
+        catch(Exception e)
+        {
+            e.printStackTrace();
+        }
+}
 
     /*
      * Testcase01: Verify the functionality of Login button on the Home page
      */
     public static Boolean TestCase01(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase01");
         Boolean status;
         logStatus("Start TestCase", "Test Case 1: Verify User Registration", "DONE");
 
@@ -58,6 +98,7 @@ public class QkartSanity {
         if (!status) {
             logStatus("TestCase 1", "Test Case Pass. User Registration Pass", "FAIL");
             logStatus("End TestCase", "Test Case 1: Verify user Registration : ", status ? "PASS" : "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase01");
 
             // Return False as the test case Fails
             return false;
@@ -75,6 +116,8 @@ public class QkartSanity {
         logStatus("Test Step", "User Perform Login: ", status ? "PASS" : "FAIL");
         if (!status) {
             logStatus("End TestCase", "Test Case 1: Verify user Registration : ", status ? "PASS" : "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase01");
+
             return false;
         }
 
@@ -83,6 +126,9 @@ public class QkartSanity {
         status = home.PerformLogout();
         logStatus("End TestCase", "Test Case 1: Verify user Registration : ", status ? "PASS" : "FAIL");
 
+
+        takeScreenshot(driver, "EndTestCase", "TestCase01");
+
         return status;
     }
 
@@ -90,6 +136,8 @@ public class QkartSanity {
      * Verify that an existing user is not allowed to re-register on QKart
      */
     public static Boolean TestCase02(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase02");
+
         Boolean status;
         logStatus("Start Testcase", "Test Case 2: Verify User Registration with an existing username ", "DONE");
 
@@ -100,6 +148,9 @@ public class QkartSanity {
         logStatus("Test Step", "User Registration : ", status ? "PASS" : "FAIL");
         if (!status) {
             logStatus("End TestCase", "Test Case 2: Verify user Registration : ", status ? "PASS" : "FAIL");
+            
+            takeScreenshot(driver, "Failed", "TestCase02");
+
             return false;
 
         }
@@ -115,12 +166,17 @@ public class QkartSanity {
         // If status is true, then registration succeeded, else registration has
         // failed. In this case registration failure means Success
         logStatus("End TestCase", "Test Case 2: Verify user Registration : ", status ? "FAIL" : "PASS");
+
+        takeScreenshot(driver, "EndTestCase", "TestCase02");
+
         return !status;
     }
     /*
      * Verify the functinality of the search text box
      */
     public static Boolean TestCase03(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase03");
+
         logStatus("TestCase 3", "Start test case : Verify functionality of search box ", "DONE");
         boolean status;
 
@@ -128,12 +184,16 @@ public class QkartSanity {
         Home homePage = new Home(driver);
         homePage.navigateToHome();
 
-        Thread.sleep(5000);
+        // SLEEP_STMT_01 : Wait for Page to Load
+        //Thread.sleep(5000);
 
         // Search for the "yonex" product
         status = homePage.searchForProduct("yonex");
         if (!status) {
             logStatus("TestCase 3", "Test Case Failure. Unable to search for given product", "FAIL");
+            
+            takeScreenshot(driver, "Failed", "TestCase03");
+
             return false;
         }
 
@@ -160,12 +220,15 @@ public class QkartSanity {
         }
 
         logStatus("Step Success", "Successfully validated the search results ", "PASS");
+        // SLEEP_STMT_02
         Thread.sleep(2000);
 
         // Search for product
         status = homePage.searchForProduct("Gesundheit");
         if (!status) {
             logStatus("TestCase 3", "Test Case Failure. Unable to search for given product", "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase03");
+
             return false;
         }
 
@@ -181,6 +244,8 @@ public class QkartSanity {
             logStatus("TestCase 3", "Test Case Fail. Expected: no results , actual: Results were available", "FAIL");
             return false;
         }
+       
+        takeScreenshot(driver, "EndTestCase", "TestCase03");
 
         return true;
     }
@@ -190,6 +255,8 @@ public class QkartSanity {
      * expected
      */
     public static Boolean TestCase04(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase04");
+
         logStatus("TestCase 4", "Start test case : Verify the presence of size Chart", "DONE");
         boolean status = false;
 
@@ -197,6 +264,7 @@ public class QkartSanity {
         Home homePage = new Home(driver);
         homePage.navigateToHome();
 
+        // SLEEP_STMT_03 : Wait for page to load
         Thread.sleep(5000);
 
         // Search for product and get card content element of search results
@@ -245,6 +313,8 @@ public class QkartSanity {
             }
         }
         logStatus("TestCase 4", "Test Case PASS. Validated Size Chart Details", "PASS");
+        takeScreenshot(driver, "EndTestCase", "TestCase04");
+
         return status;
     }
 
@@ -253,6 +323,8 @@ public class QkartSanity {
      * working correctly
      */
     public static Boolean TestCase05(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase05");
+
         Boolean status;
         logStatus("Start TestCase", "Test Case 5: Verify Happy Flow of buying products", "DONE");
 
@@ -264,6 +336,8 @@ public class QkartSanity {
         status = registration.registerUser("testUser", "abc@123", true);
         if (!status) {
             logStatus("TestCase 5", "Test Case Failure. Happy Flow Test Failed", "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase05");
+
         }
 
         // Save the username of the newly registered user
@@ -278,6 +352,8 @@ public class QkartSanity {
         if (!status) {
             logStatus("Step Failure", "User Perform Login Failed", status ? "PASS" : "FAIL");
             logStatus("End TestCase", "Test Case 5: Happy Flow Test Failed : ", status ? "PASS" : "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase05");
+
         }
 
         // Go to the home page
@@ -300,7 +376,12 @@ public class QkartSanity {
 
         // Place the order
         checkoutPage.placeOrder();
-        Thread.sleep(3000);
+        // SLEEP_STMT_04: Wait for place order to succeed and navigate to Thanks page
+        //Thread.sleep(3000);
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        wait.until(ExpectedConditions.urlContains("/thanks"));
+        //wait.until(ExpectedConditions.urlToBe("https://crio-qkart-frontend-qa.vercel.app/thanks"));
+
 
         // Check if placing order redirected to the Thansk page
         status = driver.getCurrentUrl().endsWith("/thanks");
@@ -313,6 +394,8 @@ public class QkartSanity {
         homePage.PerformLogout();
 
         logStatus("End TestCase", "Test Case 5: Happy Flow Test Completed : ", status ? "PASS" : "FAIL");
+        takeScreenshot(driver, "EndTestCase", "TestCase05");
+
         return status;
     }
 
@@ -320,6 +403,8 @@ public class QkartSanity {
      * Verify the quantity of items in cart can be updated
      */
     public static Boolean TestCase06(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase06");
+
         Boolean status;
         logStatus("Start TestCase", "Test Case 6: Verify that cart can be edited", "DONE");
         Home homePage = new Home(driver);
@@ -335,6 +420,8 @@ public class QkartSanity {
         status = registration.registerUser("testUser", "abc@123", true);
         if (!status) {
             logStatus("TestCase 6", "Test Case Failure. Happy Flow Test Failed", "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase06");
+
         }
 
         // Save the username of the newly registered user
@@ -349,6 +436,8 @@ public class QkartSanity {
         if (!status) {
             logStatus("Step Failure", "User Perform Login Failed", status ? "PASS" : "FAIL");
             logStatus("End TestCase", "Test Case 6: Happy Flow Test Failed : ", status ? "PASS" : "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase06");
+
         }
 
         // TODO: Add "Xtend Smart Watch" to cart
@@ -388,11 +477,17 @@ public class QkartSanity {
         homePage.PerformLogout();
 
         logStatus("End TestCase", "Test Case 6: Verify that cart can be edited: ", status ? "PASS" : "FAIL");
+        
+        takeScreenshot(driver, "EndTestCase", "TestCase06");
+
         return status;
+        
     }
 
 
     public static Boolean TestCase07(RemoteWebDriver driver) throws InterruptedException {
+        takeScreenshot(driver, "StartTestCase", "TestCase07");
+
         Boolean status;
         logStatus("Start TestCase",
                 "Test Case 7: Verify that insufficient balance error is thrown when the wallet balance is not enough",
@@ -406,6 +501,8 @@ public class QkartSanity {
             logStatus("End TestCase",
                     "Test Case 7: Verify that insufficient balance error is thrown when the wallet balance is not enough: ",
                     status ? "PASS" : "FAIL");
+                    takeScreenshot(driver, "Failed", "TestCase07");
+
             return false;
         }
         lastGeneratedUserName = registration.lastGeneratedUsername;
@@ -418,6 +515,8 @@ public class QkartSanity {
             logStatus("End TestCase",
                     "Test Case 7: Verify that insufficient balance error is thrown when the wallet balance is not enough: ",
                     status ? "PASS" : "FAIL");
+                    takeScreenshot(driver, "Failed", "TestCase07");
+
             return false;
         }
 
@@ -444,9 +543,277 @@ public class QkartSanity {
                 "Test Case 7: Verify that insufficient balance error is thrown when the wallet balance is not enough: ",
                 status ? "PASS" : "FAIL");
 
+                takeScreenshot(driver, "EndTestCase", "TestCase07");
+
+
         return status;
     }
 
+    public static Boolean TestCase08(RemoteWebDriver driver) throws InterruptedException {
+      
+       // TODO: CRIO_TASK_MODULE_SYNCHRONISATION -
+        takeScreenshot(driver, "StartTestCase", "TestCase08");
+
+        logStatus("Start TestCase",
+                "Test Case 8: Multitab Scenario :",
+                "DONE");
+
+        Boolean status = false;
+
+        Register registration = new Register(driver);
+        registration.navigateToRegisterPage();
+        status = registration.registerUser("testUser", "abc@123", true);
+        if (!status) {
+            logStatus("Step Failure", "User Perform Registration Failed", status ? "PASS" : "FAIL");
+            logStatus("End TestCase",
+                    "Test Case 8: Multitab Scenario :",
+                    status ? "PASS" : "FAIL");
+                    takeScreenshot(driver, "Failed", "TestCase08");
+
+            return false;
+        }
+        lastGeneratedUserName = registration.lastGeneratedUsername;
+
+        Login login = new Login(driver);
+        login.navigateToLoginPage();
+        status = login.PerformLogin(lastGeneratedUserName, "abc@123");
+        if (!status) {
+            logStatus("Step Failure", "User Perform Login Failed", status ? "PASS" : "FAIL");
+            logStatus("End TestCase",
+                    "Test Case 8: Multitab Scenario : ",
+                    status ? "PASS" : "FAIL");
+                    takeScreenshot(driver, "Failed", "TestCase08");
+
+            return false;
+        }
+
+        Home homePage = new Home(driver);
+        homePage.navigateToHome();
+        status = homePage.searchForProduct("YONEX");
+        homePage.addProductToCart("YONEX Smash Badminton Racquet");
+
+        driver.switchTo().newWindow(WindowType.TAB);
+
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        wait.until(ExpectedConditions.numberOfWindowsToBe(2));
+
+        Set<String> windowsSet = driver.getWindowHandles();
+
+        List<String> windowsList = new ArrayList<>(windowsSet);
+
+        driver.switchTo().window(windowsList.get(1));
+        homePage.navigateToHome();
+
+        List<String> expectedProductTitles = Arrays.asList("YONEX Smash Badminton Racquet");
+
+        status = homePage.verifyCartContents(expectedProductTitles);
+
+        driver.close();
+
+        driver.switchTo().window(windowsList.get(0));
+
+        wait.until(ExpectedConditions.numberOfWindowsToBe(1));
+
+        homePage.PerformLogout();
+
+        logStatus("End TestCase","Test Case 8: Multitab Scenario :",status ? "PASS" : "FAIL");
+
+        takeScreenshot(driver, "EndTestCase", "TestCase08");
+
+        return status;
+    }
+
+    public static Boolean TestCase09(RemoteWebDriver driver) throws InterruptedException {
+        // TODO: CRIO_TASK_MODULE_SYNCHRONISATION -
+        takeScreenshot(driver, "StartTestCase", "TestCase09");
+
+        logStatus("Start TestCase","Test Case 09: To Verify the content :","DONE");
+
+        Boolean status = false;
+        Home homePage = new Home(driver);
+        homePage.navigateToHome();
+        
+        WebElement privacyPolicy = driver.findElement(By.xpath("//a[text()='Privacy policy']"));
+        privacyPolicy.click();
+
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        wait.until(ExpectedConditions.numberOfWindowsToBe(2));
+
+        String currentUrl = driver.getCurrentUrl();
+        status = currentUrl.equals("https://crio-qkart-frontend-qa.vercel.app/");
+
+        logStatus("Step","Test Case 9: Verify that the url of the current tab does not change :",status ? "PASS" : "FAIL");
+
+        Set<String> windowsSet = driver.getWindowHandles();
+       
+        List<String> windowsList = new ArrayList<>(windowsSet);
+
+        driver.switchTo().window(windowsList.get(1));
+
+        WebElement privacyPolicyHeader = driver.findElement(By.xpath("//h2[text()='Privacy Policy']"));
+        status = privacyPolicyHeader.isDisplayed();
+
+        logStatus("Step","Test Case 9: Privacy Policy content is available :",status ? "PASS" : "FAIL");
+         
+        driver.switchTo().window(windowsList.get(0));
+
+        WebElement termsOfUse = driver.findElement(By.xpath("//a[text()='Terms of Service']"));
+        termsOfUse.click();
+
+        currentUrl = driver.getCurrentUrl();
+        status = currentUrl.equals("https://crio-qkart-frontend-qa.vercel.app/");
+
+        logStatus("Step","Test Case 9: Verify that the url of the current tab does not change :",status ? "PASS" : "FAIL");
+
+        windowsSet = driver.getWindowHandles();
+        windowsList = new ArrayList<>(windowsSet);
+
+        driver.switchTo().window(windowsList.get(2));
+
+        WebElement termsOfUseHeader = driver.findElement(By.xpath("//h2[text()='Terms of Service']"));
+        status = termsOfUseHeader.isDisplayed();
+
+        logStatus("Step","Test Case 9: Terms Of Use content is available :",status ? "PASS" : "FAIL");
+
+        driver.close();
+
+        driver.switchTo().window(windowsList.get(1));
+
+        driver.close();
+
+        driver.switchTo().window(windowsList.get(0));
+
+        logStatus("End TestCase","Test Case 9: Verifying the content :",status ? "PASS" : "FAIL");
+
+        takeScreenshot(driver, "EndTestCase", "TestCase09");
+        
+        return status;
+    }
+
+    public static Boolean TestCase10(RemoteWebDriver driver) throws InterruptedException {
+        
+        // TODO: CRIO_TASK_MODULE_SYNCHRONISATION -
+        takeScreenshot(driver, "StartTestCase", "TestCase10");
+
+        logStatus("Start TestCase","Test Case 10: To Verify the contact now dialog closes :","DONE");
+        
+        Boolean status = false;
+
+        Home homePage = new Home(driver);
+        homePage.navigateToHome();
+
+        WebElement contactUs = driver.findElement(By.xpath("//p[text()='Contact us']"));
+        contactUs.click();
+
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//button[text()=' Contact Now']")));
+
+        WebElement nameTextBox = driver.findElement(By.xpath("//input[@placeholder='Name']"));
+        nameTextBox.sendKeys("crio user");
+
+        WebElement emailTextBox = driver.findElement(By.xpath("//input[@placeholder='Email']"));
+        emailTextBox.sendKeys("criouser@gmail.com");
+
+        WebElement messageTextBox = driver.findElement(By.xpath("//input[@placeholder='Message']"));
+        messageTextBox.sendKeys("Testing the contact us page");
+
+        WebElement contactNowButton = driver.findElement(By.xpath("//button[text()=' Contact Now']"));
+        contactNowButton.click();
+
+        status = wait.until(ExpectedConditions.invisibilityOf(contactNowButton));
+
+        logStatus("End TestCase","Test Case 10: Verifying the contact now dialog closes :",status ? "PASS" : "FAIL");
+
+        takeScreenshot(driver, "End TestCase", "TestCase10");
+
+        return status;
+    }
+
+    public static Boolean TestCase11(RemoteWebDriver driver) throws InterruptedException {
+        
+        // TODO: CRIO_TASK_MODULE_SYNCHRONISATION -
+        takeScreenshot(driver, "StartTestCase", "TestCase11");
+
+        logStatus("Start TestCase", "Test Case 11: Check for advertisements", "DONE");
+
+        Boolean status;
+        // Go to the Register page
+        Register registration = new Register(driver);
+        registration.navigateToRegisterPage();
+
+        // Register a new user
+        status = registration.registerUser("testUser", "abc@123", true);
+        if (!status) {
+            logStatus("TestCase 11", "Test Case Failure. Check for advertisements", "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase11");
+
+        }
+
+        // Save the username of the newly registered user
+        lastGeneratedUserName = registration.lastGeneratedUsername;
+
+        // Go to the login page
+        Login login = new Login(driver);
+        login.navigateToLoginPage();
+
+        // Login with the newly registered user's credentials
+        status = login.PerformLogin(lastGeneratedUserName, "abc@123");
+        if (!status) {
+            logStatus("Step Failure", "User Perform Login Failed", status ? "PASS" : "FAIL");
+            logStatus("End TestCase", "Test Case 11: Check for advertisements : ", status ? "PASS" : "FAIL");
+            takeScreenshot(driver, "Failed", "TestCase11");
+
+        }
+
+        // Go to the home page
+        Home homePage = new Home(driver);
+        homePage.navigateToHome();
+
+        // Find required products by searching and add them to the user's cart
+        status = homePage.searchForProduct("Yonex");
+        homePage.addProductToCart("YONEX Smash Badminton Racquet");
+        
+        // Click on the checkout button
+        homePage.clickCheckout();
+
+        // Add a new address on the Checkout page and select it
+        Checkout checkoutPage = new Checkout(driver);
+        checkoutPage.addNewAddress("Addr line 1 addr Line 2 addr line 3");
+        checkoutPage.selectAddress("Addr line 1 addr Line 2 addr line 3");
+
+        // Place the order
+        checkoutPage.placeOrder();
+        // SLEEP_STMT_04: Wait for place order to succeed and navigate to Thanks page
+        //Thread.sleep(3000);
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        wait.until(ExpectedConditions.urlContains("/thanks"));
+
+        List<WebElement> advertiseElements = driver.findElements(By.xpath("//iframe"));
+        status = advertiseElements.size() == 3;
+        logStatus("Step","Test Case 11: Check for 3 advertisements :",status ? "PASS" : "FAIL");
+
+        for(int i=0;i<=1;i++)
+        {
+        driver.switchTo().frame(i);
+
+        WebElement buyNow = driver.findElement(By.xpath("//button[text()='Buy Now']"));
+        buyNow.click();
+
+        wait.until(ExpectedConditions.urlContains("/checkout"));
+
+        String currentUrl = driver.getCurrentUrl();
+        status = currentUrl.endsWith("/checkout");
+
+        logStatus("Step","Test Case 11: Buy Now is working :",status ? "PASS" : "FAIL");
+        driver.navigate().back();
+        driver.switchTo().parentFrame();
+        }
+
+        logStatus("End TestCase","Test Case 11: Check for advertisements :",status ? "PASS" : "FAIL");
+        takeScreenshot(driver, "End TestCase", "TestCase11");
+
+        return status;
+    }
 
     public static void main(String[] args) throws InterruptedException, MalformedURLException {
         int totalTests = 0;
@@ -455,10 +822,10 @@ public class QkartSanity {
         RemoteWebDriver driver = createDriver();
         // Maximize and Implicit Wait for things to initailize
         driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+        driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
 
         try {
-            // Execute Test Case 1
+           //Execute Test Case 1
             totalTests += 1;
             status = TestCase01(driver);
             if (status) {
@@ -467,34 +834,33 @@ public class QkartSanity {
 
             System.out.println("");
 
-        //     // Execute Test Case 2
-           totalTests += 1;
+            // Execute Test Case 2
+            totalTests += 1;
             status = TestCase02(driver);
             if (status) {
-               passedTests += 1;
+                passedTests += 1;
             }
 
             System.out.println("");
-
-        //     // Execute Test Case 3
+            // Execute Test Case 3
             totalTests += 1;
             status = TestCase03(driver);
             if (status) {
             passedTests += 1;
-             }
+            }
 
             System.out.println("");
 
-        //     // Execute Test Case 4
-             totalTests += 1;
-             status = TestCase04(driver);
-             if (status) {
-             passedTests += 1;
+            // Execute Test Case 4
+            totalTests += 1;
+            status = TestCase04(driver);
+            if (status) {
+            passedTests += 1;
             }
 
-             System.out.println("");
+            System.out.println("");
 
-        //     //Execute Test Case 5
+            // // Execute Test Case 5
             totalTests += 1;
             status = TestCase05(driver);
             if (status) {
@@ -503,7 +869,7 @@ public class QkartSanity {
 
             System.out.println("");
 
-            //Execute Test Case 6
+            // Execute Test Case 6
             totalTests += 1;
             status = TestCase06(driver);
             if (status) {
@@ -519,16 +885,47 @@ public class QkartSanity {
             passedTests += 1;
             }
 
+            System.out.println("");
+
+
+            // Execute Test Case 8
+            totalTests += 1;
+            status = TestCase08(driver);
+            if (status) {
+            passedTests += 1;
+            }
+
             // System.out.println("");
-             }
-            
 
+            // // Execute Test Case 9
+            totalTests += 1;
+            status = TestCase09(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-         catch (Exception e) 
-         {
+            // System.out.println("");
+
+            // // Execute Test Case 10
+            totalTests += 1;
+            status = TestCase10(driver);
+            if (status) {
+            passedTests += 1;
+            }
+
+            // System.out.println("");
+
+            // // Execute Test Case 11
+            totalTests += 1;
+            status = TestCase11(driver);
+            if (status) {
+            passedTests += 1;
+            }
+
+            //System.out.println("");
+        } catch (Exception e) {
             throw e;
-        } 
-        finally {
+        } finally {
             // quit Chrome Driver
             driver.quit();
 
